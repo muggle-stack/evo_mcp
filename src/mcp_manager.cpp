@@ -1,15 +1,24 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCPManager 实现
  */
 
+#include <atomic>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <utility>
+#include <vector>
 #include "../inc/mcp_api.hpp"
 #include "../inc/internal/transport_stdio.h"
 #include "../inc/internal/transport_unix_socket.h"
 #include "../inc/internal/transport_http.h"
-#include <mutex>
-#include <thread>
-#include <atomic>
-#include <map>
 
 namespace mcp {
 
@@ -513,4 +522,4 @@ void MCPManager::onToolChange(ToolChangeHandler handler) {
     impl_->onToolChange(std::move(handler));
 }
 
-} // namespace mcp
+}  // namespace mcp

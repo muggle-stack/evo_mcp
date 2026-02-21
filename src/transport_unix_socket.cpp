@@ -1,13 +1,19 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Unix Socket Transport 实现
  */
 
 #include "../inc/internal/transport_unix_socket.h"
+#include <fcntl.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
-#include <fcntl.h>
 #include <cstring>
+#include <string>
 #include <thread>
 
 namespace mcp {
@@ -125,5 +131,5 @@ std::string UnixSocketTransport::receive(std::chrono::milliseconds timeout) {
     }
 }
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp

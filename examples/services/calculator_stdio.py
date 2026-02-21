@@ -21,28 +21,28 @@ def parse_number(value, param_name: str) -> float:
     """
     if isinstance(value, (int, float)):
         return float(value)
-    
+
     if isinstance(value, str):
         # 去除空格
         value = value.strip()
-        
+
         # 检查是否包含运算符（表达式）
         operators = ['+', '-', '*', '/', '(', ')']
         # 允许负数开头的减号
         check_value = value[1:] if value.startswith('-') else value
-        
+
         for op in operators:
             if op in check_value:
                 raise ValueError(
                     f"参数 '{param_name}' 不能是表达式 '{value}'，必须是纯数字。"
                     f"请分步计算，每次只传入数字。"
                 )
-        
+
         try:
             return float(value)
         except ValueError:
             raise ValueError(f"参数 '{param_name}' = '{value}' 不是有效数字")
-    
+
     raise ValueError(f"参数 '{param_name}' 类型错误，期望数字，得到 {type(value).__name__}")
 
 
@@ -104,7 +104,7 @@ async def list_tools() -> list[Tool]:
 @server.call_tool()
 async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     """执行工具调用"""
-    
+
     # 检查参数是否存在
     if "a" not in arguments or "b" not in arguments:
         return [TextContent(type="text", text="错误：缺少参数 a 或 b")]

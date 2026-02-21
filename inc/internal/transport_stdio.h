@@ -1,11 +1,18 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Stdio Transport 内部实现
  */
 
-#pragma once
+#ifndef TRANSPORT_STDIO_H
+#define TRANSPORT_STDIO_H
 
-#include "../mcp_api.hpp"
 #include <sys/types.h>
+#include <string>
+#include "../mcp_api.hpp"
 
 namespace mcp {
 namespace internal {
@@ -35,5 +42,7 @@ private:
     std::string readBuffer_;
 };
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp
+
+#endif  // TRANSPORT_STDIO_H

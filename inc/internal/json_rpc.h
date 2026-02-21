@@ -1,11 +1,18 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * JSON-RPC 协议层内部实现
  */
 
-#pragma once
+#ifndef JSON_RPC_H
+#define JSON_RPC_H
 
-#include "../mcp_api.hpp"
 #include <atomic>
+#include <string>
+#include "../mcp_api.hpp"
 
 namespace mcp {
 namespace internal {
@@ -25,9 +32,10 @@ public:
      * @param timeout 超时时间
      * @return 响应 JSON（包含 result 或 error）
      */
-    json sendRequest(const std::string& method,
-                     const json& params,
-                     std::chrono::milliseconds timeout = std::chrono::milliseconds(5000));
+    json sendRequest(
+        const std::string& method,
+        const json& params,
+        std::chrono::milliseconds timeout = std::chrono::milliseconds(5000));
 
     /**
      * 发送通知（无需响应）
@@ -54,5 +62,7 @@ private:
     json readResponse(int expectedId, std::chrono::milliseconds timeout);
 };
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp
+
+#endif  // JSON_RPC_H

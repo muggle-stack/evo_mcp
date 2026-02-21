@@ -71,48 +71,51 @@ async def list_tools() -> list[Tool]:
 @server.call_tool()
 async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     """执行工具调用"""
-    
+
     if name == "get_current_time":
         timezone_str = arguments.get("timezone")
-        
+
         try:
             if timezone_str:
                 tz = ZoneInfo(timezone_str)
                 now = datetime.now(tz)
             else:
                 now = datetime.now().astimezone()
-            
+
             result = now.strftime("%Y-%m-%d %H:%M:%S %Z")
             return [TextContent(type="text", text=f"当前时间：{result}")]
-            
+
         except Exception as e:
-            return [TextContent(type="text", text=f"错误：{str(e)}。常用时区：Asia/Shanghai, America/New_York, Europe/London, UTC")]
-    
+            return [TextContent(
+                type="text",
+                text=f"错误：{str(e)}。常用时区：Asia/Shanghai, America/New_York, Europe/London, UTC"
+            )]
+
     elif name == "get_timestamp":
         import time
         ts = int(time.time())
         return [TextContent(type="text", text=f"当前时间戳：{ts}")]
-    
+
     elif name == "format_time":
         timestamp = arguments.get("timestamp")
         fmt = arguments.get("format", "%Y-%m-%d %H:%M:%S")
         timezone_str = arguments.get("timezone")
-        
+
         if timestamp is None:
             return [TextContent(type="text", text="错误：缺少 timestamp 参数")]
-        
+
         try:
             dt = datetime.fromtimestamp(float(timestamp))
             if timezone_str:
                 tz = ZoneInfo(timezone_str)
                 dt = dt.astimezone(tz)
-            
+
             result = dt.strftime(fmt)
             return [TextContent(type="text", text=f"格式化时间：{result}")]
-            
+
         except Exception as e:
             return [TextContent(type="text", text=f"错误：{str(e)}")]
-    
+
     else:
         return [TextContent(type="text", text=f"错误：未知工具 '{name}'")]
 

@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCP SDK - LLM Chat 示例
  *
@@ -10,19 +15,20 @@
  *   ./llm_chat -c config.json
  */
 
-#include <mcp_api.hpp>
-#include <iostream>
-#include <string>
-#include <vector>
-#include <memory>
-#include <functional>
-#include <map>
-#include <fstream>
-#include <sstream>
-#include <getopt.h>
 #include <curl/curl.h>
+#include <getopt.h>
 #include <termios.h>
 #include <unistd.h>
+#include <cstdint>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+#include <mcp_api.hpp>
 
 using json = nlohmann::json;
 
@@ -183,8 +189,7 @@ public:
     virtual json chatStream(
         const std::vector<json>& messages,
         const json& tools,
-        std::function<void(const std::string&)> on_token
-    ) = 0;
+        std::function<void(const std::string&)> on_token) = 0;
 
 protected:
     struct StreamContext {
@@ -195,7 +200,7 @@ protected:
     static size_t streamCallback(void* contents, size_t size, size_t nmemb, void* userp) {
         size_t total = size * nmemb;
         auto* ctx = static_cast<StreamContext*>(userp);
-        ctx->buffer.append((char*)contents, total);
+        ctx->buffer.append(reinterpret_cast<char*>(contents), total);
 
         size_t pos;
         while ((pos = ctx->buffer.find('\n')) != std::string::npos) {
@@ -217,7 +222,7 @@ protected:
             curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
             curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, streamCallback);
             curl_easy_setopt(curl, CURLOPT_WRITEDATA, &ctx);
-            curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)timeout);
+            curl_easy_setopt(curl, CURLOPT_TIMEOUT, static_cast<int64_t>(timeout));
             curl_easy_perform(curl);
             curl_slist_free_all(headers);
             curl_easy_cleanup(curl);
@@ -252,8 +257,7 @@ public:
     json chatStream(
         const std::vector<json>& messages,
         const json& tools,
-        std::function<void(const std::string&)> on_token
-    ) override {
+        std::function<void(const std::string&)> on_token) override {
         json request = {
             {"model", model_},
             {"messages", messages},
@@ -325,8 +329,7 @@ public:
     json chatStream(
         const std::vector<json>& messages,
         const json& tools,
-        std::function<void(const std::string&)> on_token
-    ) override {
+        std::function<void(const std::string&)> on_token) override {
         json request = {
             {"messages", messages},
             {"stream", true}
@@ -421,55 +424,55 @@ void printUsage(const char* prog) {
 用法: )" << prog << R"( [选项]
 
 LLM 后端选项:
-  -b, --backend <name>     后端类型: ollama (默认) 或 llama
-  -u, --url <url>          后端 URL
-                           ollama 默认: http://localhost:11434
-                           llama  默认: http://localhost:8080
-  -m, --model <name>       模型名称 (ollama 必需, llama 可选)
-  -t, --timeout <sec>      请求超时秒数 (默认: 120)
+    -b, --backend <name>     后端类型: ollama (默认) 或 llama
+    -u, --url <url>          后端 URL
+                            ollama 默认: http://localhost:11434
+                            llama  默认: http://localhost:8080
+    -m, --model <name>       模型名称 (ollama 必需, llama 可选)
+    -t, --timeout <sec>      请求超时秒数 (默认: 120)
 
 MCP 服务器选项:
-  -S, --stdio <name:cmd:args>   添加 stdio 服务器
+    -S, --stdio <name:cmd:args>   添加 stdio 服务器
                                 例: -S calc:python3:calculator_server.py
-  -U, --unix <name:path>        添加 Unix Socket 服务器
+    -U, --unix <name:path>        添加 Unix Socket 服务器
                                 例: -U monitor:/tmp/mcp_monitor.sock
 
 提示词选项:
-  -p, --prompt <text>      系统提示词
-  -P, --prompt-file <file> 从文件读取系统提示词
+    -p, --prompt <text>      系统提示词
+    -P, --prompt-file <file> 从文件读取系统提示词
 
 其他选项:
-  -c, --config <file>      从 JSON 配置文件加载
-  -h, --help               显示帮助
+    -c, --config <file>      从 JSON 配置文件加载
+    -h, --help               显示帮助
 
 配置文件示例 (config.json):
 {
-  "backend": "ollama",
-  "url": "http://localhost:11434",
-  "model": "qwen2.5:7b",
-  "timeout": 120,
-  "system_prompt": "你是一个智能助手...",
-  "servers": [
-    {"name": "Calculator", "type": "stdio", "command": "python3", "args": ["calculator_server.py"]},
-    {"name": "TimeService", "type": "socket", "path": "/tmp/mcp_time.sock"},
-    {"name": "SystemMonitor", "type": "socket", "path": "/tmp/mcp_system_monitor.sock"}
-  ]
+    "backend": "ollama",
+    "url": "http://localhost:11434",
+    "model": "qwen2.5:7b",
+    "timeout": 120,
+    "system_prompt": "你是一个智能助手...",
+    "servers": [
+        {"name": "Calculator", "type": "stdio", "command": "python3", "args": ["calculator_server.py"]},
+        {"name": "TimeService", "type": "socket", "path": "/tmp/mcp_time.sock"},
+        {"name": "SystemMonitor", "type": "socket", "path": "/tmp/mcp_system_monitor.sock"}
+    ]
 }
 
 示例:
-  # Ollama + stdio 服务器
-  )" << prog << R"( -b ollama -m qwen2.5:7b -S calc:python3:calculator_server.py
+    # Ollama + stdio 服务器
+    )" << prog << R"( -b ollama -m qwen2.5:7b -S calc:python3:calculator_server.py
 
-  # llama.cpp + Unix Socket 服务器
-  )" << prog << R"( -b llama -u http://localhost:8080 -U monitor:/tmp/mcp_monitor.sock
+    # llama.cpp + Unix Socket 服务器
+    )" << prog << R"( -b llama -u http://localhost:8080 -U monitor:/tmp/mcp_monitor.sock
 
-  # 混合模式
-  )" << prog << R"( -b ollama -m qwen2.5:7b \
-    -S calc:python3:calculator_server.py \
-    -U monitor:/tmp/mcp_system_monitor.sock
+    # 混合模式
+    )" << prog << R"( -b ollama -m qwen2.5:7b \
+        -S calc:python3:calculator_server.py \
+        -U monitor:/tmp/mcp_system_monitor.sock
 
-  # 使用配置文件
-  )" << prog << R"( -c config.json
+    # 使用配置文件
+    )" << prog << R"( -c config.json
 )" << std::endl;
 }
 
@@ -659,20 +662,20 @@ int main(int argc, char* argv[]) {
             sc.command = srv.command;
             sc.args = srv.args;
             manager.addStdioServer(srv.name, sc);
-            std::cout << "[Server] " << srv.name << " (stdio: "
-                      << srv.command << ")" << std::endl;
+            std::cout << "[Server] " << srv.name
+                << " (stdio: " << srv.command << ")" << std::endl;
         } else if (srv.type == "http") {
             mcp::HttpConfig hc;
             hc.url = srv.url;
             manager.addHttpServer(srv.name, hc);
-            std::cout << "[Server] " << srv.name << " (http: "
-                      << srv.url << ")" << std::endl;
+            std::cout << "[Server] " << srv.name
+                << " (http: " << srv.url << ")" << std::endl;
         } else {
             mcp::UnixSocketConfig uc;
             uc.socketPath = srv.socketPath;
             manager.addUnixSocketServer(srv.name, uc);
-            std::cout << "[Server] " << srv.name << " (socket: "
-                      << srv.socketPath << ")" << std::endl;
+            std::cout << "[Server] " << srv.name
+                << " (socket: " << srv.socketPath << ")" << std::endl;
         }
     }
 
@@ -704,7 +707,10 @@ int main(int argc, char* argv[]) {
 
         if (input.empty()) continue;
         if (input == "quit" || input == "exit") break;
-        if (input == "status") { printStatus(manager); continue; }
+        if (input == "status") {
+            printStatus(manager);
+            continue;
+        }
         if (input == "clear") {
             messages.clear();
             messages.push_back({{"role", "system"}, {"content", config.system_prompt}});
@@ -752,7 +758,7 @@ int main(int argc, char* argv[]) {
 
                     std::string server = manager.findServerForTool(tool_name);
                     std::cout << "[" << server << "] " << tool_name
-                              << "(" << tool_args.dump() << ")" << std::flush;
+                        << "(" << tool_args.dump() << ")" << std::flush;
 
                     auto tool_result = manager.callTool(tool_name, tool_args);
 

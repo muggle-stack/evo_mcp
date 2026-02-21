@@ -214,7 +214,7 @@ def get_load_average(**kwargs) -> str:
 - 1分钟: {load[0]:.2f}
 - 5分钟: {load[1]:.2f}
 - 15分钟: {load[2]:.2f}"""
-    except:
+    except Exception:
         if HAS_PSUTIL:
             try:
                 load = psutil.getloadavg()
@@ -222,7 +222,7 @@ def get_load_average(**kwargs) -> str:
 - 1分钟: {load[0]:.2f}
 - 5分钟: {load[1]:.2f}
 - 15分钟: {load[2]:.2f}"""
-            except:
+            except Exception:
                 pass
         return "系统负载: 当前平台不支持"
 
@@ -310,7 +310,7 @@ def main():
 
     service_url = f"http://127.0.0.1:{args.port}/mcp"
 
-    print(f"SystemMonitor MCP Server (FastMCP + Streamable HTTP)")
+    print("SystemMonitor MCP Server (FastMCP + Streamable HTTP)")
     print(f"Endpoint: http://0.0.0.0:{args.port}/mcp")
 
     if HAS_PSUTIL:

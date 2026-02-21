@@ -114,7 +114,7 @@ if __name__ == '__main__':
 
     print("MCP Registry Server")
     print("=" * 40)
-    print(f"Listening on http://0.0.0.0:9000")
+    print("Listening on http://0.0.0.0:9000")
     print(f"Service timeout: {SERVICE_TIMEOUT}s")
     print()
     print("Endpoints:")

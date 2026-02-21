@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * HTTP Transport 内部实现 (Streamable HTTP)
  *
@@ -5,12 +10,14 @@
  * 参考: https://modelcontextprotocol.io/legacy/concepts/transports
  */
 
-#pragma once
+#ifndef TRANSPORT_HTTP_H
+#define TRANSPORT_HTTP_H
 
-#include "../mcp_api.hpp"
-#include <queue>
-#include <mutex>
 #include <curl/curl.h>
+#include <mutex>
+#include <queue>
+#include <string>
+#include "../mcp_api.hpp"
 
 namespace mcp {
 namespace internal {
@@ -75,5 +82,7 @@ private:
     void extractSessionId();
 };
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp
+
+#endif  // TRANSPORT_HTTP_H

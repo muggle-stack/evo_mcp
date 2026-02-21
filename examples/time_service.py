@@ -86,7 +86,10 @@ def get_weekday(**kwargs) -> str:
 
 
 @mcp.tool()
-def format_timestamp(timestamp: int, format_str: str = "%Y-%m-%d %H:%M:%S", timezone_name: str = "Asia/Shanghai", **kwargs) -> str:
+def format_timestamp(
+    timestamp: int, format_str: str = "%Y-%m-%d %H:%M:%S",
+    timezone_name: str = "Asia/Shanghai", **kwargs
+) -> str:
     """
     将 Unix 时间戳格式化为可读时间
 
@@ -215,7 +218,7 @@ def main():
 
     service_url = f"http://127.0.0.1:{args.port}/mcp"
 
-    print(f"TimeService MCP Server (FastMCP + Streamable HTTP)")
+    print("TimeService MCP Server (FastMCP + Streamable HTTP)")
     print(f"Endpoint: http://0.0.0.0:{args.port}/mcp")
 
     # 注册到注册中心

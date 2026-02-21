@@ -28,7 +28,7 @@ def parse_number(value, param_name: str) -> float:
             if op in check_value:
                 raise ValueError(f"参数 '{param_name}' 不能是表达式")
         return float(value)
-    raise ValueError(f"参数类型错误")
+    raise ValueError("参数类型错误")
 
 
 @server.list_tools()
@@ -76,20 +76,20 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 
 class JsonRpcHandler:
     """处理单个客户端连接"""
-    
+
     def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         self.reader = reader
         self.writer = writer
-    
+
     async def handle(self):
-        print(f"[Calculator] 客户端已连接")
-        
+        print("[Calculator] 客户端已连接")
+
         try:
             while True:
                 line = await self.reader.readline()
                 if not line:
                     break
-                
+
                 try:
                     request = json.loads(line.decode())
                     response = await self.process_request(request)
@@ -99,21 +99,21 @@ class JsonRpcHandler:
                 except Exception as e:
                     print(f"[Calculator] 错误: {e}")
         finally:
-            print(f"[Calculator] 客户端断开")
+            print("[Calculator] 客户端断开")
             self.writer.close()
             await self.writer.wait_closed()
-    
+
     async def process_request(self, request: dict) -> dict | None:
         method = request.get("method", "")
         req_id = request.get("id")
         params = request.get("params", {})
-        
+
         if req_id is None:
             return None
-        
+
         result = None
         error = None
-        
+
         if method == "initialize":
             result = {
                 "protocolVersion": "2024-11-05",
@@ -133,7 +133,7 @@ class JsonRpcHandler:
             result = {"content": [{"type": c.type, "text": c.text} for c in contents]}
         else:
             error = {"code": -32601, "message": f"Unknown method: {method}"}
-        
+
         response = {"jsonrpc": "2.0", "id": req_id}
         if error:
             response["error"] = error
@@ -145,29 +145,29 @@ class JsonRpcHandler:
 async def main():
     if os.path.exists(SOCKET_PATH):
         os.unlink(SOCKET_PATH)
-    
+
     async def client_handler(reader, writer):
         handler = JsonRpcHandler(reader, writer)
         await handler.handle()
-    
+
     srv = await asyncio.start_unix_server(client_handler, path=SOCKET_PATH)
     os.chmod(SOCKET_PATH, 0o777)
-    
-    print(f"╔════════════════════════════════════════╗")
-    print(f"║      Calculator MCP Server             ║")
-    print(f"╚════════════════════════════════════════╝")
+
+    print("╔════════════════════════════════════════╗")
+    print("║      Calculator MCP Server             ║")
+    print("╚════════════════════════════════════════╝")
     print(f"[Calculator] Socket: {SOCKET_PATH}")
     print("[Calculator] 等待客户端连接... (Ctrl+C 退出)")
-    
+
     def cleanup(sig, frame):
         print("\n[Calculator] 关闭服务器...")
         if os.path.exists(SOCKET_PATH):
             os.unlink(SOCKET_PATH)
         sys.exit(0)
-    
+
     signal.signal(signal.SIGINT, cleanup)
     signal.signal(signal.SIGTERM, cleanup)
-    
+
     async with srv:
         await srv.serve_forever()
 

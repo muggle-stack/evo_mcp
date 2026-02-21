@@ -156,7 +156,7 @@ def main():
 
     service_url = f"http://127.0.0.1:{args.port}/mcp"
 
-    print(f"Calculator MCP Server (FastMCP + Streamable HTTP)")
+    print("Calculator MCP Server (FastMCP + Streamable HTTP)")
     print(f"Endpoint: http://0.0.0.0:{args.port}/mcp")
 
     # 注册到注册中心

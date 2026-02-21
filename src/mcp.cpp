@@ -1,7 +1,13 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCP SDK 工厂函数和初始化
  */
 
+#include <memory>
 #include "../inc/mcp_api.hpp"
 #include "../inc/internal/transport_stdio.h"
 #include "../inc/internal/transport_unix_socket.h"
@@ -43,4 +49,4 @@ void cleanup() {
     g_initialized = false;
 }
 
-} // namespace mcp
+}  // namespace mcp

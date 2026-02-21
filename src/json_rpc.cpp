@@ -1,8 +1,14 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * JSON-RPC 协议层实现
  */
 
 #include "../inc/internal/json_rpc.h"
+#include <string>
 #include <thread>
 
 namespace mcp {
@@ -15,9 +21,10 @@ int JsonRpcHandler::nextId() {
     return ++requestId_;
 }
 
-json JsonRpcHandler::sendRequest(const std::string& method,
-                                  const json& params,
-                                  std::chrono::milliseconds timeout) {
+json JsonRpcHandler::sendRequest(
+        const std::string& method,
+        const json& params,
+        std::chrono::milliseconds timeout) {
     int id = nextId();
 
     json request = {
@@ -73,5 +80,5 @@ json JsonRpcHandler::readResponse(int expectedId, std::chrono::milliseconds time
     }
 }
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp

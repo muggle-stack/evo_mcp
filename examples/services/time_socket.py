@@ -72,11 +72,11 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             return [TextContent(type="text", text=f"当前时间：{now.strftime('%Y-%m-%d %H:%M:%S %Z')}")]
         except Exception as e:
             return [TextContent(type="text", text=f"错误：{e}")]
-    
+
     elif name == "get_timestamp":
         ts = int(time.time())
         return [TextContent(type="text", text=f"时间戳：{ts}")]
-    
+
     elif name == "format_time":
         timestamp = arguments.get("timestamp")
         fmt = arguments.get("format", "%Y-%m-%d %H:%M:%S")
@@ -88,7 +88,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             return [TextContent(type="text", text=f"格式化时间：{dt.strftime(fmt)}")]
         except Exception as e:
             return [TextContent(type="text", text=f"错误：{e}")]
-    
+
     return [TextContent(type="text", text=f"未知工具: {name}")]
 
 
@@ -96,16 +96,16 @@ class JsonRpcHandler:
     def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         self.reader = reader
         self.writer = writer
-    
+
     async def handle(self):
-        print(f"[TimeServer] 客户端已连接")
-        
+        print("[TimeServer] 客户端已连接")
+
         try:
             while True:
                 line = await self.reader.readline()
                 if not line:
                     break
-                
+
                 try:
                     request = json.loads(line.decode())
                     response = await self.process_request(request)
@@ -115,21 +115,21 @@ class JsonRpcHandler:
                 except Exception as e:
                     print(f"[TimeServer] 错误: {e}")
         finally:
-            print(f"[TimeServer] 客户端断开")
+            print("[TimeServer] 客户端断开")
             self.writer.close()
             await self.writer.wait_closed()
-    
+
     async def process_request(self, request: dict) -> dict | None:
         method = request.get("method", "")
         req_id = request.get("id")
         params = request.get("params", {})
-        
+
         if req_id is None:
             return None
-        
+
         result = None
         error = None
-        
+
         if method == "initialize":
             result = {
                 "protocolVersion": "2024-11-05",
@@ -149,7 +149,7 @@ class JsonRpcHandler:
             result = {"content": [{"type": c.type, "text": c.text} for c in contents]}
         else:
             error = {"code": -32601, "message": f"Unknown method: {method}"}
-        
+
         response = {"jsonrpc": "2.0", "id": req_id}
         if error:
             response["error"] = error
@@ -161,29 +161,29 @@ class JsonRpcHandler:
 async def main():
     if os.path.exists(SOCKET_PATH):
         os.unlink(SOCKET_PATH)
-    
+
     async def client_handler(reader, writer):
         handler = JsonRpcHandler(reader, writer)
         await handler.handle()
-    
+
     srv = await asyncio.start_unix_server(client_handler, path=SOCKET_PATH)
     os.chmod(SOCKET_PATH, 0o777)
-    
-    print(f"╔════════════════════════════════════════╗")
-    print(f"║        Time MCP Server                 ║")
-    print(f"╚════════════════════════════════════════╝")
+
+    print("╔════════════════════════════════════════╗")
+    print("║        Time MCP Server                 ║")
+    print("╚════════════════════════════════════════╝")
     print(f"[TimeServer] Socket: {SOCKET_PATH}")
     print("[TimeServer] 等待客户端连接... (Ctrl+C 退出)")
-    
+
     def cleanup(sig, frame):
         print("\n[TimeServer] 关闭服务器...")
         if os.path.exists(SOCKET_PATH):
             os.unlink(SOCKET_PATH)
         sys.exit(0)
-    
+
     signal.signal(signal.SIGINT, cleanup)
     signal.signal(signal.SIGTERM, cleanup)
-    
+
     async with srv:
         await srv.serve_forever()
 

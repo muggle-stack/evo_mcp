@@ -1,16 +1,23 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCP SDK 多服务器示例
  *
  * 演示如何使用 MCPManager 管理多个 MCP 服务器
  */
 
-#include <mcp_api.hpp>
 #include <iostream>
 #include <string>
+#include <mcp_api.hpp>
+
+using mcp::MCPManager;
+using mcp::SDKInit;
+using mcp::ServerState;
 
 int main(int argc, char* argv[]) {
-    using namespace mcp;
-
     auto print_usage = [](const char* prog) {
         std::cout
             << "Usage: " << prog << " [-h] [--calculator path] [--time path] [calculator_path time_path]\n"

@@ -1,15 +1,22 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Stdio Transport 实现
  * 通过 fork/exec + pipe 与子进程通信
  */
 
 #include "../inc/internal/transport_stdio.h"
-#include <unistd.h>
-#include <sys/wait.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <cstring>
+#include <string>
 #include <thread>
+#include <vector>
 
 namespace mcp {
 namespace internal {
@@ -169,5 +176,5 @@ std::string StdioTransport::receive(std::chrono::milliseconds timeout) {
     }
 }
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp

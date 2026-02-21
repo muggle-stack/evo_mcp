@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCP C++ SDK
  *
@@ -22,7 +27,8 @@
  *   manager.callTool("add", {{"a", 1}, {"b", 2}});  // 自动路由
  */
 
-#pragma once
+#ifndef MCP_API_HPP
+#define MCP_API_HPP
 
 #include <string>
 #include <vector>
@@ -145,7 +151,7 @@ struct StdioConfig {
     std::string command;                    // 要执行的命令
     std::vector<std::string> args;          // 命令参数
     std::string workingDir;                 // 工作目录（可选）
-    std::map<std::string, std::string> env; // 额外环境变量（可选）
+    std::map<std::string, std::string> env;  // 额外环境变量（可选）
 };
 
 /**
@@ -162,7 +168,7 @@ struct UnixSocketConfig {
  */
 struct HttpConfig {
     std::string url;                            // MCP 端点 URL (如 http://host:port/mcp)
-    std::map<std::string, std::string> headers; // 额外 HTTP 头（可选）
+    std::map<std::string, std::string> headers;  // 额外 HTTP 头（可选）
     std::chrono::milliseconds timeout{30000};   // 请求超时
     bool enableSSE = true;                      // 是否启用 SSE 响应
 };
@@ -195,7 +201,7 @@ std::unique_ptr<Transport> createHttpTransport(const HttpConfig& config);
  */
 struct Tool {
     std::string name;        // 工具名称
-    std::string description; // 工具描述
+    std::string description;  // 工具描述
     json inputSchema;        // 输入参数 JSON Schema
 
     /**
@@ -228,7 +234,7 @@ struct Tool {
  */
 struct ToolResult {
     bool success = true;               // 是否成功
-    std::vector<std::string> contents; // 文本内容列表
+    std::vector<std::string> contents;  // 文本内容列表
     std::string error;                 // 错误信息（如果失败）
     json rawResult;                    // 原始 JSON 结果
 };
@@ -252,7 +258,7 @@ struct ServerInfo {
 struct ClientConfig {
     std::string name = "mcp-cpp-client";    // 客户端名称
     std::string version = "1.0.0";          // 客户端版本
-    std::chrono::milliseconds timeout{5000}; // 默认超时
+    std::chrono::milliseconds timeout{5000};  // 默认超时
 };
 
 /**
@@ -266,7 +272,7 @@ public:
      * @param transport 传输层实例（所有权转移）
      * @param config 客户端配置
      */
-    MCPClient(std::unique_ptr<Transport> transport, const ClientConfig& config = {});
+    explicit MCPClient(std::unique_ptr<Transport> transport, const ClientConfig& config = {});
 
     ~MCPClient();
 
@@ -517,4 +523,6 @@ struct SDKInit {
     SDKInit& operator=(const SDKInit&) = delete;
 };
 
-} // namespace mcp
+}  // namespace mcp
+
+#endif  // MCP_API_HPP

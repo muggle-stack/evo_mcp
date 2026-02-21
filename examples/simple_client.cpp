@@ -1,18 +1,28 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCP SDK 简单客户端示例
  *
  * 演示如何使用 MCPClient 连接到单个 MCP 服务器
  */
 
-#include <mcp_api.hpp>
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <thread>
-#include <chrono>
+#include <utility>
+#include <mcp_api.hpp>
+
+using mcp::ClientConfig;
+using mcp::createStdioTransport;
+using mcp::MCPClient;
+using mcp::SDKInit;
+using mcp::StdioConfig;
 
 int main(int argc, char* argv[]) {
-    using namespace mcp;
-
     auto print_usage = [argv]() {
         std::cout
             << "Usage: " << argv[0] << " [-h] [script_path]\n"
@@ -72,7 +82,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "Server: " << client.serverInfo().name
-              << " v" << client.serverInfo().version << std::endl;
+        << " v" << client.serverInfo().version << std::endl;
 
     // 列出工具
     auto tools = client.listTools();

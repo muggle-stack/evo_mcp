@@ -1,10 +1,19 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * HTTP Transport 实现 (Streamable HTTP)
  */
 
 #include "../inc/internal/transport_http.h"
-#include <sstream>
+#include <algorithm>
+#include <cstdint>
 #include <cstring>
+#include <memory>
+#include <sstream>
+#include <string>
 #include <thread>
 
 namespace mcp {
@@ -105,13 +114,13 @@ bool HttpTransport::send(const std::string& data) {
     curl_easy_setopt(curl_, CURLOPT_URL, config_.url.c_str());
     curl_easy_setopt(curl_, CURLOPT_POST, 1L);
     curl_easy_setopt(curl_, CURLOPT_POSTFIELDS, data.c_str());
-    curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, static_cast<long>(data.size()));
+    curl_easy_setopt(curl_, CURLOPT_POSTFIELDSIZE, static_cast<int64_t>(data.size()));
     curl_easy_setopt(curl_, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl_, CURLOPT_WRITEFUNCTION, writeCallback);
     curl_easy_setopt(curl_, CURLOPT_WRITEDATA, this);
     curl_easy_setopt(curl_, CURLOPT_HEADERFUNCTION, headerCallback);
     curl_easy_setopt(curl_, CURLOPT_HEADERDATA, this);
-    curl_easy_setopt(curl_, CURLOPT_TIMEOUT_MS, static_cast<long>(config_.timeout.count()));
+    curl_easy_setopt(curl_, CURLOPT_TIMEOUT_MS, static_cast<int64_t>(config_.timeout.count()));
     curl_easy_setopt(curl_, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);  // 强制 IPv4，避免 Linux IPv6 问题
 
     // 执行请求
@@ -123,7 +132,7 @@ bool HttpTransport::send(const std::string& data) {
     }
 
     // 检查 HTTP 状态码
-    long httpCode = 0;
+    int64_t httpCode = 0;
     curl_easy_getinfo(curl_, CURLINFO_RESPONSE_CODE, &httpCode);
     if (httpCode < 200 || httpCode >= 300) {
         return false;
@@ -293,11 +302,11 @@ bool HttpTransport::terminateSession() {
     return res == CURLE_OK;
 }
 
-} // namespace internal
+}  // namespace internal
 
 // 工厂函数实现
 std::unique_ptr<Transport> createHttpTransport(const HttpConfig& config) {
     return std::make_unique<internal::HttpTransport>(config);
 }
 
-} // namespace mcp
+}  // namespace mcp

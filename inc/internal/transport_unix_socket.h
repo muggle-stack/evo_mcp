@@ -1,9 +1,16 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Unix Socket Transport 内部实现
  */
 
-#pragma once
+#ifndef TRANSPORT_UNIX_SOCKET_H
+#define TRANSPORT_UNIX_SOCKET_H
 
+#include <string>
 #include "../mcp_api.hpp"
 
 namespace mcp {
@@ -36,5 +43,7 @@ private:
     std::string readBuffer_;
 };
 
-} // namespace internal
-} // namespace mcp
+}  // namespace internal
+}  // namespace mcp
+
+#endif  // TRANSPORT_UNIX_SOCKET_H

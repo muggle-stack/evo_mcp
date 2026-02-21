@@ -1,7 +1,16 @@
+/*
+ * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * MCPClient 实现
  */
 
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 #include "../inc/mcp_api.hpp"
 #include "../inc/internal/json_rpc.h"
 
@@ -189,4 +198,4 @@ const std::string& MCPClient::name() const {
     return impl_->name();
 }
 
-} // namespace mcp
+}  // namespace mcp
