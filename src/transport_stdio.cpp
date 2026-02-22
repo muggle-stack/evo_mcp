@@ -1,8 +1,3 @@
-/*
- * Copyright (C) 2026 SpacemiT (Hangzhou) Technology Co. Ltd.
- * SPDX-License-Identifier: Apache-2.0
- */
-
 /**
  * Stdio Transport 实现
  * 通过 fork/exec + pipe 与子进程通信
