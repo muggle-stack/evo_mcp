@@ -1,6 +1,6 @@
 {
   "backend": "llama",
-  "url": "http://10.0.90.182:10101",
+  "url": "http://localhost:10101",
   "model": "qwen2.5:7b",
   "timeout": 120,
   "system_prompt": "你是一个智能助手，可以使用工具帮助用户。请用中文回复。",

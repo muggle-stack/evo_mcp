@@ -22,7 +22,7 @@ Model Context Protocol (MCP) C++ 客户端 SDK，支持 stdio/Unix Socket/HTTP �
 
 nlohmann/json v3.11.3 由 CMake FetchContent 自动下载。
 
-MCP 服务端示例需要 Python：`pip install mcp`
+MCP 服务端示例需要 Python：`pip install mcp starlette uvicorn psutil flask`
 
 ## 编译
 
@@ -117,6 +117,114 @@ int main() {
 | `-S, --stdio <name:cmd:args>` | 添加 stdio MCP 服务器 |
 | `-U, --unix <name:path>` | 添加 Unix Socket MCP 服务器 |
 | `-c, --config <file>` | JSON 配置文件 |
+
+## 传输方式
+
+支持三种传输协议，按需选择：
+
+| 方式 | 适用场景 | 配置关键字段 |
+|------|---------|-------------|
+| **Stdio** | 本机子进程，最简单，自动管理生命周期 | `command`, `args` |
+| **Unix Socket** | 本机长期运行的服务，高性能 | `path` |
+| **Streamable HTTP** | 网络/跨机器通信，MCP 官方推荐 | `url` |
+
+**Stdio** — 启动子进程通过 stdin/stdout 通信，进程随客户端退出自动回收：
+
+```json
+{
+  "servers": [
+    { "name": "Calculator", "type": "stdio", "command": "python3", "args": ["calculator_stdio.py"] }
+  ]
+}
+```
+
+**Unix Socket** — 连接已运行的本地服务（需先启动服务端监听 socket）：
+
+```json
+{
+  "servers": [
+    { "name": "Calculator", "type": "socket", "path": "/tmp/mcp_calculator.sock" }
+  ]
+}
+```
+
+**Streamable HTTP** — 通过 HTTP 连接远程或本地服务，支持 SSE 流式响应：
+
+```json
+{
+  "servers": [
+    { "name": "Calculator", "type": "http", "url": "http://localhost:8001/mcp" }
+  ]
+}
+```
+
+可在同一配置中混合使用多种传输方式，参见 `examples/config_mixed.json`。
+
+## 配置文件格式
+
+```json
+{
+  "backend": "ollama",
+  "url": "http://localhost:11434",
+  "model": "qwen2.5:7b",
+  "timeout": 120,
+  "system_prompt": "你是一个智能助手",
+  "registry_url": "http://127.0.0.1:9000/mcp/services",
+  "registry_poll_interval": 5,
+  "servers": [
+    { "name": "...", "type": "stdio|socket|http", "..." : "..." }
+  ]
+}
+```
+
+| 字段 | 必填 | 说明 |
+|------|------|------|
+| `servers` | 是 | MCP 服务器列表 |
+| `backend` | 否 | LLM 后端：`ollama`（默认）或 `llama` |
+| `url` | 否 | LLM API 地址 |
+| `model` | 否 | 模型名称 |
+| `timeout` | 否 | 请求超时（秒），默认 120 |
+| `system_prompt` | 否 | 系统提示词 |
+| `registry_url` | 否 | 注册中心地址，启用动态服务发现 |
+| `registry_poll_interval` | 否 | 注册中心轮询间隔（秒），默认 5 |
+
+完整示例参见 `examples/` 下的 `config_stdio.json`、`config_http.json`、`config_registry.json` 等。
+
+## 注册中心
+
+注册中心是一个轻量 Flask 服务，用于 MCP 服务的动态发现和管理。
+
+**启动：**
+
+```bash
+pip install flask
+python3 examples/registry_server.py  # 默认端口 9000
+```
+
+**工作机制：**
+
+- MCP 服务启动时自动注册到注册中心
+- 服务每 10 秒发送心跳，30 秒无心跳自动移除
+- 客户端定期轮询获取最新服务列表，自动发现新服务、移除断开服务
+
+**REST API：**
+
+| 端点 | 方法 | 说明 |
+|------|------|------|
+| `/mcp/services` | GET | 获取所有在线服务列表 |
+| `/mcp/register` | POST | 注册服务（需要 `name`、`type`、`url`） |
+| `/mcp/unregister/<name>` | DELETE | 注销服务 |
+| `/mcp/heartbeat/<name>` | POST | 心跳保活 |
+
+使用注册中心时，配置文件中 `servers` 可以为空，服务列表由注册中心动态提供：
+
+```json
+{
+  "registry_url": "http://127.0.0.1:9000/mcp/services",
+  "registry_poll_interval": 5,
+  "servers": []
+}
+```
 
 ## API 概览
 
